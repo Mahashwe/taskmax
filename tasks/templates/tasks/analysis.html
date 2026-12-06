@@ -1,0 +1,39 @@
+{% extends "tasks/base.html" %}
+{% block title %}AI Analysis - Taskmaxer{% endblock %}
+{% block content %}
+<main class="shell shell-narrow" data-page="analysis" data-task-id="{{ task_id }}">
+    <a class="back-link" href="{% url 'home' %}">&larr; Back to tasks</a>
+    <section class="panel">
+        <p class="eyebrow">AI task analysis</p>
+        <h1 id="analysis-task-title">Loading task...</h1>
+        <p id="analysis-task-description" class="task-description"></p>
+        <div id="analysis-status" class="loading" role="status">Loading analysis...</div>
+        <div id="analysis-content" hidden>
+            <div class="analysis-summary">
+                <div>
+                    <span class="metric-label">Suggested priority</span>
+                    <strong id="suggested-priority"></strong>
+                </div>
+                <div>
+                    <span class="metric-label">Estimated effort</span>
+                    <strong id="estimated-hours"></strong>
+                </div>
+            </div>
+            <h2>Implementation steps</h2>
+            <ol id="analysis-steps" class="steps"></ol>
+            <h2>Reason</h2>
+            <p id="analysis-reason"></p>
+            <p id="analysis-success" class="message" role="status"></p>
+            <div class="form-actions">
+                <button class="button button-primary" type="button" id="apply-priority">Apply suggested priority</button>
+                <button class="button button-secondary" type="button" id="run-analysis">Run new analysis</button>
+                <a class="button button-secondary" href="{% url 'home' %}">Back to tasks</a>
+            </div>
+        </div>
+        <div id="analysis-error" class="error-state" hidden>
+            <p id="analysis-error-message">AI analysis failed. Please try again.</p>
+            <button class="button button-primary" type="button" id="retry-analysis">Retry</button>
+        </div>
+    </section>
+</main>
+{% endblock %}

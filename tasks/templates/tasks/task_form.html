@@ -1,0 +1,40 @@
+{% extends "tasks/base.html" %}
+{% block title %}{% if task_id %}Edit task{% else %}Create task{% endif %} - Taskmaxer{% endblock %}
+{% block content %}
+<main class="shell shell-narrow" data-page="form" data-task-id="{{ task_id|default:'' }}">
+    <a class="back-link" href="{% url 'home' %}">&larr; Back to tasks</a>
+    <section class="panel">
+        <p class="eyebrow">{% if task_id %}Update task{% else %}New task{% endif %}</p>
+        <h1>{% if task_id %}Edit task{% else %}Create task{% endif %}</h1>
+        <form id="task-form" novalidate>
+            <div class="field">
+                <label for="title">Title</label>
+                <input id="title" name="title" maxlength="200" required>
+                <p class="field-error" id="title-error"></p>
+            </div>
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="7" required></textarea>
+                <p class="field-error" id="description-error"></p>
+            </div>
+            <div class="field">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority">
+                    <option value="">Not selected</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+                <p class="field-error" id="priority-error"></p>
+            </div>
+            <div id="form-message" class="message" role="alert"></div>
+            <div class="form-actions">
+                <button class="button button-primary" type="submit" id="save-task">Save task</button>
+                {% if task_id %}
+                <button class="button button-danger" type="button" id="delete-task">Delete</button>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

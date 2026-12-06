@@ -1,0 +1,18 @@
+{% extends "tasks/base.html" %}
+{% block title %}Taskmaxer - Tasks{% endblock %}
+{% block content %}
+<main class="shell" data-page="home">
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Task management</p>
+            <h1>Taskmaxer</h1>
+        </div>
+        <a class="button button-primary" href="{% url 'task-create' %}">Create task</a>
+    </header>
+    <section class="task-section" aria-label="Task list">
+        <div id="task-list" class="task-list" aria-live="polite">
+            <div class="loading">Loading tasks...</div>
+        </div>
+    </section>
+</main>
+{% endblock %}

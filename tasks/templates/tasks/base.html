@@ -1,0 +1,14 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Taskmaxer{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}?v=2">
+</head>
+<body>
+    {% block content %}{% endblock %}
+    <script src="{% static 'tasks/app.js' %}"></script>
+</body>
+</html>
