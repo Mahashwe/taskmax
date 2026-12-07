@@ -80,4 +80,3 @@ def task_form(request, task_id=None):
 def analysis(request, task_id):
     return render(request, "tasks/analysis.html", {"task_id": task_id})
 
-# Create your views here.
