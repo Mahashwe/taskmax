@@ -13,14 +13,16 @@
         return "priority-" + (priority ? priority.toLowerCase() : "none");
     }
 
-    async function loadHome() {
+    async function loadHome(page) {
+        page = page || 1;
         const list = document.getElementById("task-list");
-        const response = await api("/api/tasks/");
+        const response = await api("/api/tasks/?page=" + page);
         if (!response.ok) {
             list.innerHTML = '<div class="empty-state">Could not load tasks.</div>';
             return;
         }
-        const tasks = await response.json();
+        const pageData = await response.json();
+        const tasks = pageData.results;
         if (!tasks.length) {
             list.innerHTML = '<div class="empty-state">No tasks yet. Create one to get started.</div>';
             return;
@@ -28,6 +30,11 @@
 
         list.innerHTML = tasks.map(function (task) {
             const priorityLabel = task.priority || "Not set";
+            const taskActions = task.completed
+                ? '<button class="button" type="button" disabled>Edit</button>' +
+                    '<button class="button button-secondary" type="button" disabled>Analyze with AI</button>'
+                : '<a class="button" href="/task/' + task.id + '/edit/">Edit</a>' +
+                    '<a class="button button-secondary" href="/task/' + task.id + '/analyze/">Analyze with AI</a>';
             return '<article class="task-card' + (task.completed ? ' completed' : '') + '">' +
                 '<div class="task-card-header">' +
                     '<div><h2 class="task-title">' + escapeHtml(task.title) + '</h2>' +
@@ -38,18 +45,40 @@
                 '<div class="task-actions">' +
                     '<label><input type="checkbox" class="complete-toggle" data-id="' + task.id + '" ' + (task.completed ? "checked" : "") + '> ' +
                     (task.completed ? "Mark incomplete" : "Mark complete") + '</label>' +
-                    '<a class="button" href="/task/' + task.id + '/edit/">Edit</a>' +
-                    '<a class="button button-secondary" href="/task/' + task.id + '/analyze/">Analyze with AI</a>' +
+                    taskActions +
                 '</div></article>';
-        }).join("");
+        }).join("") +
+            (pageData.next || pageData.previous
+                ? '<nav class="pagination" aria-label="Task pages">' +
+                    '<button class="button" type="button" data-page="' + (page - 1) + '"' +
+                        (pageData.previous ? '' : ' disabled') + '>Previous</button>' +
+                    '<span>Page ' + page + '</span>' +
+                    '<button class="button" type="button" data-page="' + (page + 1) + '"' +
+                        (pageData.next ? '' : ' disabled') + '>Next</button>' +
+                    '</nav>'
+                : '');
 
         list.querySelectorAll(".complete-toggle").forEach(function (checkbox) {
             checkbox.addEventListener("change", async function () {
-                await api("/api/tasks/" + checkbox.dataset.id + "/", {
+                const update = await api("/api/tasks/" + checkbox.dataset.id + "/", {
                     method: "PATCH",
                     body: JSON.stringify({ completed: checkbox.checked })
                 });
-                loadHome();
+                if (update.ok) loadHome(page);
+            });
+        });
+
+        list.querySelectorAll(".pagination [data-page]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                const nextPage = Number(button.dataset.page);
+                const url = new URL(window.location.href);
+                if (nextPage === 1) {
+                    url.searchParams.delete("page");
+                } else {
+                    url.searchParams.set("page", nextPage);
+                }
+                window.history.replaceState(null, "", url);
+                loadHome(nextPage);
             });
         });
     }
@@ -192,7 +221,10 @@
     document.addEventListener("DOMContentLoaded", function () {
         const page = document.querySelector("[data-page]");
         if (!page) return;
-        if (page.dataset.page === "home") loadHome();
+        if (page.dataset.page === "home") {
+            const requestedPage = Number(new URLSearchParams(window.location.search).get("page"));
+            loadHome(Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1);
+        }
         if (page.dataset.page === "form") setupForm();
         if (page.dataset.page === "analysis") setupAnalysis();
     });

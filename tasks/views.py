@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from django.shortcuts import get_object_or_404, render
 from rest_framework import status
 from rest_framework.decorators import api_view
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from .gemini_service import AnalysisError, analyze_task
@@ -17,8 +18,11 @@ logger = logging.getLogger(__name__)
 @api_view(["GET", "POST"])
 def task_list(request):
     if request.method == "GET":
-        serializer = TaskSerializer(Task.objects.all(), many=True)
-        return Response(serializer.data)
+        paginator = PageNumberPagination()
+        paginator.page_size = 5
+        tasks = paginator.paginate_queryset(Task.objects.all(), request)
+        serializer = TaskSerializer(tasks, many=True)
+        return paginator.get_paginated_response(serializer.data)
 
     serializer = TaskSerializer(data=request.data)
     if serializer.is_valid():

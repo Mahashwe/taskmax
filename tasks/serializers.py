@@ -18,13 +18,13 @@ class TaskSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "ai_analysis"]
 
     def validate_title(self, value):
-        if not value.strip():
-            raise serializers.ValidationError("This field may not be blank.")
+        if len(value.strip()) <= 5:
+            raise serializers.ValidationError("Ensure this field has more than 5 characters.")
         return value
 
     def validate_description(self, value):
-        if not value.strip():
-            raise serializers.ValidationError("This field may not be blank.")
+        if len(value.strip()) <= 10:
+            raise serializers.ValidationError("Ensure this field has more than 10 characters.")
         return value
 
     def update(self, instance, validated_data):

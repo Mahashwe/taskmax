@@ -230,6 +230,14 @@ p {
     margin-top: var(--space-4);
 }
 
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+}
+
 .task-actions label {
     display: inline-flex;
     align-items: center;

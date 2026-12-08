@@ -5,7 +5,9 @@ Taskmax is a lightweight task management app with optional AI-assisted planning.
 ## Features
 
 - Create, edit, complete, and delete tasks.
+- Completed tasks cannot be edited or analyzed from the task list until marked incomplete.
 - Assign a priority of High, Medium, or Low.
+- Require task titles longer than 5 characters and descriptions longer than 10 characters.
 - Analyze a task with Gemini to get a suggested priority, estimated hours, three implementation steps, and a short explanation.
 - Cache the latest analysis with the task; editing its title or description clears the outdated analysis.
 - Use the web interface or the JSON REST API.
@@ -76,6 +78,8 @@ The latest analysis is saved with the task and can be viewed again. Changing the
 ## REST API
 
 All API responses and request bodies use JSON. Task objects contain `id`, `title`, `description`, `priority`, `completed`, `created_at`, and `ai_analysis`. The task list is ordered newest first.
+
+`GET /api/tasks/` returns up to five tasks per page in a paginated response containing `count`, `next`, `previous`, and `results`. Use the `page` query parameter to request another page, for example `/api/tasks/?page=2`.
 
 | Method | Endpoint | Purpose |
 |---|---|---|

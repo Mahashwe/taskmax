@@ -28,6 +28,16 @@ class TaskAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["priority"], "")
 
+    def test_title_must_be_longer_than_five_characters(self):
+        response = self.create_task(title="12345")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("title", response.data)
+
+    def test_description_must_be_longer_than_ten_characters(self):
+        response = self.create_task(description="1234567890")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("description", response.data)
+
     def test_missing_title_validation_error(self):
         response = self.client.post(
             "/api/tasks/",
@@ -48,7 +58,7 @@ class TaskAPITests(APITestCase):
 
         listed = self.client.get("/api/tasks/")
         self.assertEqual(listed.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(listed.data), 1)
+        self.assertEqual(len(listed.data["results"]), 1)
 
         retrieved = self.client.get(f"/api/tasks/{task_id}/")
         self.assertEqual(retrieved.status_code, status.HTTP_200_OK)
@@ -63,6 +73,22 @@ class TaskAPITests(APITestCase):
 
         deleted = self.client.delete(f"/api/tasks/{task_id}/")
         self.assertEqual(deleted.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_task_list_paginates_five_tasks_per_page(self):
+        for index in range(6):
+            self.create_task(title=f"Task number {index}")
+
+        first_page = self.client.get("/api/tasks/")
+        self.assertEqual(first_page.status_code, status.HTTP_200_OK)
+        self.assertEqual(first_page.data["count"], 6)
+        self.assertEqual(len(first_page.data["results"]), 5)
+        self.assertIsNotNone(first_page.data["next"])
+        self.assertIsNone(first_page.data["previous"])
+
+        second_page = self.client.get("/api/tasks/?page=2")
+        self.assertEqual(len(second_page.data["results"]), 1)
+        self.assertIsNone(second_page.data["next"])
+        self.assertIsNotNone(second_page.data["previous"])
 
     def test_mark_complete_via_patch(self):
         task_id = self.create_task().data["id"]
